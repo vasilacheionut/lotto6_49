@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator 6 din 49</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      display: block;
+      text-align: center;
+    }
+
+    .balls-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 56px;
+    }
+
+    .ball {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.35), 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    button {
+      flex: 1;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn-generate {
+      background-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .btn-generate:hover {
+      background-color: #2563eb;
+    }
+
+    .btn-copy {
+      background-color: #334155;
+      color: #f8fafc;
+      flex: 0.45;
+    }
+
+    .btn-copy:hover {
+      background-color: #475569;
+    }
+
+    .history {
+      margin-top: 24px;
+      border-top: 1px solid #334155;
+      padding-top: 16px;
+    }
+
+    .history-title {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      list-style: none;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .history-list li {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Generator 6 din 49</h1>
+
+    <div class="section">
+      <span class="label">6 Numere (1 – 49)</span>
+      <div class="balls-row" id="main-numbers"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-generate" id="generate-btn">Generează</button>
+      <button type="button" class="btn-copy" id="copy-btn">Copiază</button>
+    </div>
+
+    <div class="history">
+      <div class="history-title">Ultimele variante generate:</div>
+      <ul class="history-list" id="history-list"></ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let currentNumbers = [];
+
+      function getRandomInt(maxExclusive) {
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] % maxExclusive;
+        }
+        return Math.floor(Math.random() * maxExclusive);
+      }
+
+      function drawUniqueNumbers(count, max) {
+        const pool = [];
+        for (let i = 1; i <= max; i++) {
+          pool.push(i);
+        }
+
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = getRandomInt(i + 1);
+          const temp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = temp;
+        }
+
+        return pool.slice(0, count).sort(function (a, b) {
+          return a - b;
+        });
+      }
+
+      function formatNumber(num) {
+        return num < 10 ? "0" + num : String(num);
+      }
+
+      function renderBalls(containerId, numbers) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+
+        numbers.forEach(function (num) {
+          const ball = document.createElement("div");
+          ball.className = "ball";
+          ball.textContent = formatNumber(num);
+          container.appendChild(ball);
+        });
+      }
+
+      function addToHistory(numbers) {
+        const list = document.getElementById("history-list");
+        if (!list) return;
+
+        const li = document.createElement("li");
+        const formatted = numbers.map(formatNumber).join(" - ");
+
+        li.innerHTML = "<span>" + formatted + "</span>";
+        list.insertBefore(li, list.firstChild);
+
+        while (list.children.length > 10) {
+          list.removeChild(list.lastChild);
+        }
+      }
+
+      function generateCombination() {
+        currentNumbers = drawUniqueNumbers(6, 49);
+        renderBalls("main-numbers", currentNumbers);
+        addToHistory(currentNumbers);
+      }
+
+      function fallbackCopyText(text) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+          document.execCommand("copy");
+        } catch (e) {
+          // ignoră dacă nu este permis
+        }
+        document.body.removeChild(textarea);
+      }
+
+      function copyResult() {
+        if (!currentNumbers.length) return;
+
+        const text = currentNumbers.map(formatNumber).join(", ");
+        const btn = document.getElementById("copy-btn");
+
+        const onCopied = function () {
+          if (!btn) return;
+          btn.textContent = "Copiat!";
+          setTimeout(function () {
+            btn.textContent = "Copiază";
+          }, 1500);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(text)
+            .then(onCopied)
+            .catch(function () {
+              fallbackCopyText(text);
+              onCopied();
+            });
+        } else {
+          fallbackCopyText(text);
+          onCopied();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const genBtn = document.getElementById("generate-btn");
+        const copyBtn = document.getElementById("copy-btn");
+
+        if (genBtn) genBtn.addEventListener("click", generateCombination);
+        if (copyBtn) copyBtn.addEventListener("click", copyResult);
+
+        generateCombination();
+      });
+    })();
+  </script>
+</body>
+</html>
